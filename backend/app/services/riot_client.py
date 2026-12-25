@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import quote
 
 import httpx
+
+ALLOWED_RIOT_REGIONS = {"europe", "americas", "asia", "sea"}
 
 
 async def fetch_latest_tft_match(
@@ -24,13 +27,24 @@ async def fetch_latest_tft_match(
     if "#" not in riot_id:
         raise ValueError("Format Riot ID invalide. Exemple attendu : Pseudo#EUW")
 
+    normalized_region = region.strip().lower()
+    if normalized_region not in ALLOWED_RIOT_REGIONS:
+        raise ValueError(
+            f"Région Riot invalide ('{region}'). Valeurs autorisées : {', '.join(sorted(ALLOWED_RIOT_REGIONS))}."
+        )
+
     game_name, tag_line = riot_id.split("#", 1)
+    safe_game_name = quote(game_name.strip(), safe="")
+    safe_tag_line = quote(tag_line.strip(), safe="")
+    if not safe_game_name or not safe_tag_line:
+        raise ValueError("Riot ID incomplet (Pseudo#TAG requis).")
+
     headers = {"X-Riot-Token": api_key.strip()}
-    base = f"https://{region}.api.riotgames.com"
+    base = f"https://{normalized_region}.api.riotgames.com"
 
     async with httpx.AsyncClient(timeout=15.0, headers=headers) as client:
         acc_resp = await client.get(
-            f"{base}/riot/account/v1/accounts/by-riot-id/{game_name.strip()}/{tag_line.strip()}"
+            f"{base}/riot/account/v1/accounts/by-riot-id/{safe_game_name}/{safe_tag_line}"
         )
         acc_resp.raise_for_status()
         puuid = acc_resp.json()["puuid"]

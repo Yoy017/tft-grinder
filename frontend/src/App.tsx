@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Yoy017. All Rights Reserved. See LICENSE.
 import React, { useCallback, useEffect, useState } from "react";
 import { AlertCircle } from "lucide-react";
 import { api } from "./api/client";

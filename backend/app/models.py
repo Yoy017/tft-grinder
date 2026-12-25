@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import urlparse
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 Severity = Literal["CRITICAL", "MAJOR", "MINOR"]
 AugmentVerdict = Literal["OPTIMAL", "QUESTIONABLE", "GRIEF"]
@@ -14,7 +16,61 @@ CombatResult = Literal["WIN", "LOSS"]
 StrictnessLevel = Literal["strict", "ruthless"]
 AiEngine = Literal["antigravity", "ollama", "local_only"]
 GameLanguage = Literal["fr", "en"]
+RiotRegion = Literal["europe", "americas", "asia", "sea"]
 DisciplineGrade = Literal["CHALLENGER", "MASTER", "DIAMOND", "HARDSTUCK", "CRITICAL_DEBT"]
+
+ALLOWED_OLLAMA_HOSTS = {"localhost", "127.0.0.1", "::1", "host.docker.internal"}
+FORBIDDEN_REPLAY_ROOTS = {
+    "/",
+    "/bin",
+    "/boot",
+    "/dev",
+    "/etc",
+    "/lib",
+    "/lib64",
+    "/proc",
+    "/root",
+    "/run",
+    "/sbin",
+    "/sys",
+    "/usr",
+    "/var",
+}
+
+
+def validate_safe_ollama_url(value: str) -> str:
+    """Restrict Ollama endpoint to local hosts to prevent SSRF."""
+    url = value.strip().rstrip("/")
+    parsed = urlparse(url)
+    if parsed.scheme not in {"http", "https"}:
+        raise ValueError("URL Ollama invalide : seuls http et https sont autorisés.")
+    host = (parsed.hostname or "").lower()
+    if host not in ALLOWED_OLLAMA_HOSTS:
+        raise ValueError(
+            f"Hôte Ollama non autorisé ('{host}'). Utilise localhost, 127.0.0.1 ou host.docker.internal."
+        )
+    if parsed.username or parsed.password:
+        raise ValueError("Les identifiants dans l'URL Ollama ne sont pas autorisés.")
+    return url
+
+
+def validate_safe_replays_dir(value: str) -> str:
+    """Reject traversal segments and sensitive OS system roots for replays_dir."""
+    cleaned = value.strip()
+    if not cleaned:
+        return ""
+    if ".." in Path(cleaned).parts:
+        raise ValueError("Le chemin des replays ne doit pas contenir '..'.")
+    normalized_posix = cleaned.replace("\\", "/").rstrip("/") or "/"
+    low = normalized_posix.lower()
+    if low in FORBIDDEN_REPLAY_ROOTS or any(
+        low.startswith(f"{root}/")
+        for root in ("/etc", "/proc", "/sys", "/dev", "/boot", "/root")
+    ):
+        raise ValueError("Chemin système sensible refusé pour le dossier des replays.")
+    if low.startswith(("c:/windows", "c:/program files", "c:/programdata")):
+        raise ValueError("Chemin système Windows refusé pour le dossier des replays.")
+    return cleaned
 RecurrenceStatus = Literal["BLOCKING", "RECIDIVIST", "WATCH", "CLEARED"]
 LabelOrigin = Literal["builtin", "ai_discovered", "user"]
 ErrorCategory = Literal["scouting", "positioning", "augments", "turning_point", "tempo_eco"]
@@ -190,12 +246,22 @@ class AnalysisSettings(BaseModel):
     ollama_url: str = "http://host.docker.internal:11434"
     ollama_model: str = "qwen2.5vl:7b"
     riot_id: str = ""
-    riot_region: str = "europe"
+    riot_region: RiotRegion = "europe"
     riot_api_key: str = ""
     replays_dir: str = ""
     game_language: GameLanguage = "fr"
     hud_profile_id: str = "default_1080p"
     env_sources: dict[str, bool] = Field(default_factory=dict)
+
+    @field_validator("ollama_url")
+    @classmethod
+    def _check_ollama_url(cls, v: str) -> str:
+        return validate_safe_ollama_url(v)
+
+    @field_validator("replays_dir")
+    @classmethod
+    def _check_replays_dir(cls, v: str) -> str:
+        return validate_safe_replays_dir(v)
 
 
 class PillarScores(BaseModel):

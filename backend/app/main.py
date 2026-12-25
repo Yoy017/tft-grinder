@@ -1,4 +1,8 @@
-"""FastAPI application factory for TFT War Room."""
+"""FastAPI application factory for TFT War Room.
+
+Copyright (c) 2026 Yoy017. All Rights Reserved.
+See LICENSE in the repository root for terms.
+"""
 
 from __future__ import annotations
 
@@ -10,7 +14,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.config import DATA_DIR, ensure_directories
+from app.config import GAMES_DATA_DIR, ensure_directories
 from app.database import init_db
 from app.routers import analytics, games, meta, settings
 from app.services.set_data import ensure_latest_set_metadata
@@ -58,8 +62,8 @@ def create_app(db_path: Path | None = None, seed_demo: bool = True) -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok", "service": "tft-war-room"}
 
-    # Serve extracted keyframes and contact sheets
-    app.mount("/media", StaticFiles(directory=str(DATA_DIR)), name="media")
+    # Serve ONLY extracted keyframes and contact sheets (never expose root DATA_DIR or SQLite DB)
+    app.mount("/media/games", StaticFiles(directory=str(GAMES_DATA_DIR)), name="media_games")
     return app
 
 

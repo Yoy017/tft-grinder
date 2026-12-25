@@ -126,9 +126,9 @@ export const ReplayFolderModal: React.FC<ReplayFolderModalProps> = ({
               <p className="mt-1 font-mono text-[11px]">{data.directory}</p>
               <p className="mt-2 text-[11px] text-amber-200/80">
                 Définis <code className="font-mono">TFT_REPLAYS_DIR</code> dans ton{" "}
-                <code className="font-mono">.env</code> (ou dans Settings). Si tu utilises le Dev
-                Container sur ton PC fixe, ajoute aussi un mount Docker vers ton dossier
-                TFTAcademy dans <code className="font-mono">.devcontainer/devcontainer.json</code>.
+                <code className="font-mono">.env</code> (ou dans Settings). Avec le Dev Container,
+                ajoute aussi un mount Docker vers ton dossier TFTAcademy dans{" "}
+                <code className="font-mono">.devcontainer/devcontainer.json</code>.
               </p>
             </div>
           ) : data && data.replays.length === 0 ? (

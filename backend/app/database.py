@@ -289,8 +289,11 @@ class Database:
         elif env.get("RIOT_ID") and settings.riot_id == env["RIOT_ID"]:
             env_sources["riot_id"] = True
 
-        if env.get("RIOT_REGION") and (not settings.riot_region or settings.riot_region == "europe"):
-            settings.riot_region = env["RIOT_REGION"]
+        env_region = env.get("RIOT_REGION", "").lower()
+        if env_region in ("europe", "americas", "asia", "sea") and (
+            not settings.riot_region or settings.riot_region == "europe"
+        ):
+            settings.riot_region = env_region  # type: ignore[assignment]
             env_sources["riot_region"] = True
 
         if not settings.riot_api_key and env.get("RIOT_API_KEY"):
@@ -300,6 +303,9 @@ class Database:
             if not include_secrets:
                 settings.riot_api_key = ""
             env_sources["riot_api_key"] = True
+        elif settings.riot_api_key and not include_secrets:
+            # Never expose any stored Riot API key back to the browser in plaintext
+            settings.riot_api_key = ""
 
         if env.get("OLLAMA_URL") and settings.ollama_url == "http://host.docker.internal:11434":
             settings.ollama_url = env["OLLAMA_URL"]
@@ -319,8 +325,18 @@ class Database:
         return settings
 
     def save_settings(self, settings: AnalysisSettings) -> AnalysisSettings:
-        # Never persist transient env_sources metadata or overwrite empty key when .env provides it
-        to_store = settings.model_copy(update={"env_sources": {}})
+        # Preserve an already-stored SQLite Riot API key when UI submits an empty masked field
+        preserved_key = settings.riot_api_key
+        if not preserved_key:
+            with self.connect() as conn:
+                row = conn.execute("SELECT payload FROM settings WHERE id = 1").fetchone()
+                if row:
+                    prev = AnalysisSettings.model_validate_json(row["payload"])
+                    preserved_key = prev.riot_api_key
+
+        to_store = settings.model_copy(
+            update={"env_sources": {}, "riot_api_key": preserved_key}
+        )
         now = datetime.now(UTC).isoformat()
         with self.connect() as conn:
             conn.execute(

@@ -27,14 +27,14 @@ def test_settings_and_hud_profile_roundtrip(tmp_path: Path) -> None:
         recurrence_alert_threshold=3,
         ai_engine="ollama",
         ollama_model="qwen2.5vl:7b",
-        riot_id="Yoann#EUW",
+        riot_id="Player#EUW",
     )
     db.save_settings(updated)
     loaded = db.get_settings()
     assert loaded.deep_analysis is True
     assert loaded.recurrence_alert_threshold == 3
     assert loaded.ai_engine == "ollama"
-    assert loaded.riot_id == "Yoann#EUW"
+    assert loaded.riot_id == "Player#EUW"
 
     hud = HudProfile(
         id="ultrawide_1440p",
@@ -177,7 +177,7 @@ def test_dotenv_overrides_and_secret_masking(tmp_path: Path, monkeypatch=None) -
     (nested / "video.mp4").write_bytes(b"fake-mp4")
 
     env_file.write_text(
-        f"RIOT_ID=Yoyo#5525\nRIOT_REGION=europe\nRIOT_API_KEY=RGAPI-secret-123\nTFT_REPLAYS_DIR={replays_root}\n",
+        f"RIOT_ID=Player#EUW\nRIOT_REGION=europe\nRIOT_API_KEY=RGAPI-secret-123\nTFT_REPLAYS_DIR={replays_root}\n",
         encoding="utf-8",
     )
     old_env_file = cfg.ENV_FILE
@@ -190,14 +190,14 @@ def test_dotenv_overrides_and_secret_masking(tmp_path: Path, monkeypatch=None) -
         db = init_db(db_path=tmp_path / "env_test.db", seed_demo=False)
 
         full = db.get_settings(include_secrets=True)
-        assert full.riot_id == "Yoyo#5525"
+        assert full.riot_id == "Player#EUW"
         assert full.riot_api_key == "RGAPI-secret-123"
         assert full.replays_dir == str(replays_root)
         assert full.env_sources.get("riot_api_key") is True
         assert full.env_sources.get("replays_dir") is True
 
         masked = db.get_settings(include_secrets=False)
-        assert masked.riot_id == "Yoyo#5525"
+        assert masked.riot_id == "Player#EUW"
         assert masked.riot_api_key == ""
         assert masked.replays_dir == str(replays_root)
         assert masked.env_sources.get("riot_api_key") is True

@@ -11,8 +11,6 @@ Outil local de **Game Review TFT** conçu pour passer de **Diamant à Challenger
 
 ## Démarrage rapide (VS Code + Dev Container)
 
-Sur ton PC fixe où tu enregistres tes games :
-
 1. Clone ce dépôt GitHub et ouvre-le dans **VS Code**.
 2. Lance la commande VS Code : **`Dev Containers: Reopen in Container`**.
    - Docker construit automatiquement l'environnement avec **Python 3.12**, **Node 22**, **FFmpeg**, **OpenCV**, **Tesseract OCR (FR/EN)** et installe les dépendances backend & frontend.
@@ -42,8 +40,8 @@ Clique sur **Pack IA** dans l'interface :
 - Télécharge les **planches contact** (compactes pour économiser les pièces jointes/tokens) + copie le **prompt prêt à l'emploi**.
 - Colle le JSON généré par l'IA dans **Importer JSON** -> l'analyse et tes récidives se mettent à jour dans SQLite.
 
-### Mode 3 — Ollama Local sur ta RTX 2070 *(100 % hors-ligne & illimité)*
-Sur ton PC hôte (Windows/Linux avec ta RTX 2070) :
+### Mode 3 — Ollama Local (GPU) *(100 % hors-ligne & illimité)*
+Sur la machine hôte (Windows/Linux avec GPU) :
 ```bash
 ollama pull qwen2.5vl:7b
 ollama serve
@@ -61,7 +59,7 @@ Dans **Settings**, sélectionne le moteur **Ollama Local** (le Dev Container poi
    RIOT_REGION=europe
    RIOT_API_KEY=RGAPI-...
    ```
-2. **Sur ton PC fixe avec le Dev Container** : monte ton dossier Windows/Linux `TFTAcademy` en ajoutant cette section dans `.devcontainer/devcontainer.json` :
+2. **Avec le Dev Container** : monte ton dossier Windows/Linux `TFTAcademy` en ajoutant cette section dans `.devcontainer/devcontainer.json` :
    ```json
    "mounts": [
      "source=C:/Users/TON_USER/Videos/TFTAcademy,target=/replays-tftacademy,type=bind,readonly"
@@ -88,3 +86,12 @@ frontend/               # React + TypeScript + Vite + TailwindCSS (Single-Page W
 replays/                # Tes fichiers .mp4 TFTAcademy
 data/                   # Base SQLite, frames extraites, planches contact, cache Set
 ```
+
+---
+
+## Copyright & Mentions légales
+
+**Copyright © 2026 `Yoy017` — Tous droits réservés (`All Rights Reserved`).**  
+Voir le fichier [LICENSE](./LICENSE) pour les conditions complètes. Ce code est publié à des fins de consultation ; toute copie, redistribution, modification ou utilisation commerciale sans autorisation écrite préalable de l'auteur est interdite.
+
+> *TFT War Room isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, Teamfight Tactics, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.*

@@ -1,0 +1,36 @@
+Copyright (c) 2026 Yoy017
+All Rights Reserved.
+
+PROPRIETARY LICENSE — ALL RIGHTS RESERVED
+
+This repository and its source code, architecture, documentation, prompts,
+and visual design ("TFT War Room" / "tft-grinder") are the exclusive
+intellectual property of Yoy017.
+
+1. Permitted Viewing
+   Public access on GitHub is provided strictly for inspection and evaluation
+   (e.g., portfolio review).
+
+2. Prohibited Actions Without Prior Written Consent
+   Unless expressly authorized in writing by the copyright holder, you may NOT:
+   - Copy, fork for redistribution, publish, or sublicense this software or any
+     substantial portion of it;
+   - Modify, adapt, or create derivative works from this codebase;
+   - Use this software, in whole or in part, for any commercial purpose or
+     hosted service.
+
+3. Third-Party Dependencies
+   Open-source third-party libraries referenced in `backend/requirements.txt`
+   and `frontend/package.json` remain subject to their respective licenses.
+
+4. Disclaimer of Warranty
+   This software is provided "AS IS", without warranty of any kind, express or
+   implied.
+
+--------------------------------------------------------------------------------
+Riot Games Legal Notice
+--------------------------------------------------------------------------------
+TFT War Room isn't endorsed by Riot Games and doesn't reflect the views or
+opinions of Riot Games or anyone officially involved in producing or managing
+Riot Games properties. Riot Games, Teamfight Tactics, and all associated
+properties are trademarks or registered trademarks of Riot Games, Inc.

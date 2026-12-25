@@ -254,7 +254,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
             ))}
           </div>
 
-          {/* AI Engine & RTX 2070 Ollama Config */}
+          {/* AI Engine & Local Ollama Config */}
           <div className="space-y-3 rounded-xl border border-white/[0.08] bg-obsidian-950/70 p-3.5">
             <div className="flex items-center gap-1.5 font-semibold text-slate-200">
               <Cpu className="h-3.5 w-3.5 text-sky-400" />
@@ -274,7 +274,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
               <option value="antigravity">
                 Antigravity / Copilot / Gemini Free (Skill & Pack IA)
               </option>
-              <option value="ollama">Ollama Local (GPU RTX 2070 · 100 % hors-ligne)</option>
+              <option value="ollama">Ollama Local (GPU local · 100 % hors-ligne)</option>
               <option value="local_only">Extraction locale uniquement (0 IA)</option>
             </select>
 
@@ -388,7 +388,12 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
                 <label className="mb-1 block text-[10px] text-slate-400">Région</label>
                 <select
                   value={draft.riot_region}
-                  onChange={(e) => setDraft({ ...draft, riot_region: e.target.value })}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      riot_region: e.target.value as AnalysisSettings["riot_region"],
+                    })
+                  }
                   className="w-full rounded-lg border border-white/10 bg-obsidian-900 px-2.5 py-1.5 text-slate-100"
                 >
                   <option value="europe">Europe (EUW / EUNE)</option>

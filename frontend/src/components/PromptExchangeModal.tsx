@@ -131,7 +131,7 @@ export const PromptExchangeModal: React.FC<PromptExchangeModalProps> = ({
                 Centre d&apos;Analyse IA · Zéro Lock-in
               </h2>
               <p className="text-[11px] text-slate-400">
-                Antigravity (Pro/Free), GitHub Copilot, Gemini web gratuit, Claude ou Ollama RTX 2070
+                Antigravity (Pro/Free), GitHub Copilot, Gemini web gratuit, Claude ou Ollama Local
               </p>
             </div>
           </div>
@@ -182,7 +182,7 @@ export const PromptExchangeModal: React.FC<PromptExchangeModalProps> = ({
               <div>
                 <div className="flex items-center gap-1.5 font-semibold text-slate-200">
                   <Cpu className="h-3.5 w-3.5 text-sky-400" />
-                  2. Exécution directe (Ollama RTX 2070 / Riot)
+                  2. Exécution directe (Ollama Local / Riot)
                 </div>
                 <p className="mt-1 text-[11px] text-slate-400">
                   Lance l&apos;analyse hors-ligne sur ton GPU local ou enrichis avec Riot Match-V1.
@@ -239,18 +239,20 @@ export const PromptExchangeModal: React.FC<PromptExchangeModalProps> = ({
 
             {pack && pack.contact_sheets.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2">
-                {pack.contact_sheets.map((sheetUrl) => (
-                  <a
-                    key={sheetUrl}
-                    href={sheetUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-obsidian-900 px-2.5 py-1 font-mono text-[11px] text-sky-300 hover:border-sky-400/40"
-                  >
-                    <Download className="h-3 w-3" />
-                    {sheetUrl.split("/").pop()}
-                  </a>
-                ))}
+                {pack.contact_sheets
+                  .filter((sheetUrl) => sheetUrl.startsWith("/media/games/"))
+                  .map((sheetUrl) => (
+                    <a
+                      key={sheetUrl}
+                      href={sheetUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-obsidian-900 px-2.5 py-1 font-mono text-[11px] text-sky-300 hover:border-sky-400/40"
+                    >
+                      <Download className="h-3 w-3" />
+                      {sheetUrl.split("/").pop()}
+                    </a>
+                  ))}
               </div>
             )}
           </div>

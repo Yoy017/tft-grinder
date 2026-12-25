@@ -5,6 +5,7 @@ export type CombatResult = "WIN" | "LOSS";
 export type StrictnessLevel = "strict" | "ruthless";
 export type AiEngine = "antigravity" | "ollama" | "local_only";
 export type GameLanguage = "fr" | "en";
+export type RiotRegion = "europe" | "americas" | "asia" | "sea";
 export type DisciplineGrade =
   | "CHALLENGER"
   | "MASTER"
@@ -60,7 +61,7 @@ export interface AnalysisSettings {
   ollama_url: string;
   ollama_model: string;
   riot_id: string;
-  riot_region: string;
+  riot_region: RiotRegion;
   riot_api_key: string;
   replays_dir: string;
   game_language: GameLanguage;

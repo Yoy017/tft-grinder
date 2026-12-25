@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 import uuid
 from datetime import UTC, datetime
@@ -23,6 +24,10 @@ from app.services.set_data import ensure_latest_set_metadata, get_active_set_inf
 from app.services.video_extractor import extract_game_video, extract_preview_frame
 
 router = APIRouter(prefix="/api/games", tags=["games"])
+
+ALLOWED_VIDEO_EXTS = {".mp4", ".mkv", ".mov"}
+MAX_UPLOAD_BYTES = 4 * 1024 * 1024 * 1024  # 4 GiB safety cap
+RANGE_HEADER_RE = re.compile(r"^bytes=(\d*)-(\d*)$")
 
 
 def _db(request: Request) -> Database:
@@ -127,7 +132,20 @@ async def upload_game_video(
     target_path = REPLAYS_DIR / stored_name
 
     with target_path.open("wb") as out:
-        shutil.copyfileobj(file.file, out)
+        written = 0
+        while True:
+            chunk = file.file.read(1024 * 1024)
+            if not chunk:
+                break
+            written += len(chunk)
+            if written > MAX_UPLOAD_BYTES:
+                out.close()
+                target_path.unlink(missing_ok=True)
+                raise HTTPException(
+                    status_code=413,
+                    detail="Fichier trop volumineux (limite maximale : 4 Go).",
+                )
+            out.write(chunk)
 
     now = datetime.now(UTC).isoformat()
     db = _db(request)
@@ -174,15 +192,15 @@ async def register_local_replay(request: Request, payload: ScanReplayRequest) ->
         raise HTTPException(status_code=400, detail="Chemin de replay manquant.")
 
     candidate = (root / rel_target).resolve()
-    try:
-        is_inside = candidate.is_relative_to(root)
-    except AttributeError:
-        is_inside = str(candidate).startswith(str(root))
-
-    if not is_inside or not candidate.exists() or not candidate.is_file():
+    if (
+        not candidate.is_relative_to(root)
+        or not candidate.exists()
+        or not candidate.is_file()
+        or candidate.suffix.lower() not in ALLOWED_VIDEO_EXTS
+    ):
         raise HTTPException(
             status_code=404,
-            detail=f"Fichier introuvable dans le dossier des replays ({root}).",
+            detail=f"Fichier vidéo introuvable dans le dossier des replays ({root}).",
         )
 
     settings = db.get_settings()
@@ -335,7 +353,7 @@ def import_review(request: Request, game_id: str, payload: ImportReviewRequest) 
 
 @router.post("/{game_id}/analyze-ollama", response_model=GameRecord)
 async def analyze_with_ollama(request: Request, game_id: str) -> GameRecord:
-    """Run local VLM review via Ollama (e.g. RTX 2070 on host.docker.internal:11434)."""
+    """Run local VLM review via Ollama (e.g. local GPU via host.docker.internal:11434)."""
     db = _db(request)
     game = db.get_game(game_id)
     if not game:
@@ -390,10 +408,18 @@ def stream_video(request: Request, game_id: str):
     if not range_header:
         return FileResponse(video_path, media_type="video/mp4")
 
-    range_val = range_header.strip().lower().replace("bytes=", "")
-    start_str, _, end_str = range_val.partition("-")
-    start = int(start_str) if start_str else 0
-    end = int(end_str) if end_str else min(start + chunk_size * 4 - 1, file_size - 1)
+    match = RANGE_HEADER_RE.fullmatch(range_header.strip().lower())
+    if not match or (not match.group(1) and not match.group(2)):
+        raise HTTPException(status_code=416, detail="En-tête Range invalide.")
+
+    start_str, end_str = match.group(1), match.group(2)
+    if start_str:
+        start = int(start_str)
+        end = int(end_str) if end_str else min(start + chunk_size * 4 - 1, file_size - 1)
+    else:
+        suffix_len = int(end_str)
+        start = max(0, file_size - suffix_len)
+        end = file_size - 1
     end = min(end, file_size - 1)
     if start > end or start >= file_size:
         raise HTTPException(status_code=416, detail="Range invalide.")

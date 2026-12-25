@@ -1,6 +1,6 @@
 # Coaching Rubric — Diamond → Challenger (Ruthless Standard)
 
-Target player profile: Reached **Diamond** on their first TFT set (Set 18) and is now climbing the **latest live TFT Set** (dynamically synced from CommunityDragon `latest`). Goal: **Master → Grandmaster → Challenger**.
+Target player profile: **Diamond+** player climbing the **latest live TFT Set** (dynamically synced from CommunityDragon `latest`). Goal: **Master → Grandmaster → Challenger**.
 
 ## Tone & Scoring Discipline
 - **No sugarcoating**: Do not praise basic habits (e.g., maintaining 50 gold or finishing a 2-star unit). Focus ruthlessly on what separates Diamond from Challenger.
