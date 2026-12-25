@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TFT War Room ReviewPayload",
+  "type": "object",
+  "required": [
+    "analysis_mode",
+    "analyzer",
+    "overall_score",
+    "estimated_lp_lost",
+    "estimated_placements_lost",
+    "summary_verdict",
+    "pillar_scores",
+    "turning_points",
+    "augment_audits",
+    "scouting_by_stage",
+    "positioning_audits",
+    "next_session_mandates"
+  ],
+  "properties": {
+    "analysis_mode": { "type": "string", "enum": ["standard", "deep"] },
+    "analyzer": { "type": "string" },
+    "overall_score": { "type": "number", "minimum": 0, "maximum": 10 },
+    "estimated_lp_lost": { "type": "integer", "minimum": 0 },
+    "estimated_placements_lost": { "type": "number", "minimum": 0 },
+    "summary_verdict": { "type": "string" },
+    "pillar_scores": {
+      "type": "object",
+      "required": ["turning_points", "augments", "positioning", "scouting", "tempo_eco"],
+      "properties": {
+        "turning_points": { "type": "number", "minimum": 0, "maximum": 10 },
+        "augments": { "type": "number", "minimum": 0, "maximum": 10 },
+        "positioning": { "type": "number", "minimum": 0, "maximum": 10 },
+        "scouting": { "type": "number", "minimum": 0, "maximum": 10 },
+        "tempo_eco": { "type": "number", "minimum": 0, "maximum": 10 }
+      }
+    },
+    "turning_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id", "timestamp_sec", "stage", "title", "severity",
+          "error_tag", "what_happened", "consequence", "challenger_play", "lp_cost"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "timestamp_sec": { "type": "number", "minimum": 0 },
+          "stage": { "type": "string" },
+          "title": { "type": "string" },
+          "severity": { "type": "string", "enum": ["CRITICAL", "MAJOR", "MINOR"] },
+          "error_tag": { "type": "string" },
+          "what_happened": { "type": "string" },
+          "consequence": { "type": "string" },
+          "challenger_play": { "type": "string" },
+          "lp_cost": { "type": "integer", "minimum": 0 },
+          "frame_path": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "augment_audits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stage", "timestamp_sec", "offered", "chosen", "optimal_pick", "verdict", "critique"],
+        "properties": {
+          "stage": { "type": "string" },
+          "timestamp_sec": { "type": "number", "minimum": 0 },
+          "offered": { "type": "array", "items": { "type": "string" } },
+          "rerolled_from": { "type": "array", "items": { "type": "string" } },
+          "chosen": { "type": "string" },
+          "optimal_pick": { "type": "string" },
+          "verdict": { "type": "string", "enum": ["OPTIMAL", "QUESTIONABLE", "GRIEF"] },
+          "critique": { "type": "string" },
+          "error_tag": { "type": ["string", "null"] },
+          "frame_path": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "scouting_by_stage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stage", "scout_count", "recommended_min", "hp_end", "verdict"],
+        "properties": {
+          "stage": { "type": "string" },
+          "scout_count": { "type": "integer", "minimum": 0 },
+          "recommended_min": { "type": "integer", "minimum": 0 },
+          "hp_end": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "verdict": { "type": "string", "enum": ["GOOD", "LOW", "CRITICAL"] }
+        }
+      }
+    },
+    "positioning_audits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stage", "timestamp_sec", "matchup_note", "result", "hp_delta", "severity", "issue", "fix"],
+        "properties": {
+          "stage": { "type": "string" },
+          "timestamp_sec": { "type": "number", "minimum": 0 },
+          "matchup_note": { "type": "string" },
+          "result": { "type": "string", "enum": ["WIN", "LOSS"] },
+          "hp_delta": { "type": "integer" },
+          "severity": { "type": "string", "enum": ["CRITICAL", "MAJOR", "MINOR"] },
+          "error_tag": { "type": ["string", "null"] },
+          "issue": { "type": "string" },
+          "fix": { "type": "string" },
+          "frame_path": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "next_session_mandates": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "discovered_labels": {
+      "type": "array",
+      "description": "Optional new fine-grained error labels discovered during this game when no existing tag accurately fits.",
+      "items": {
+        "type": "object",
+        "required": ["tag", "label", "category", "default_severity", "description", "recommendation"],
+        "properties": {
+          "tag": { "type": "string" },
+          "label": { "type": "string" },
+          "category": { "type": "string", "enum": ["scouting", "positioning", "augments", "turning_point", "tempo_eco"] },
+          "default_severity": { "type": "string", "enum": ["CRITICAL", "MAJOR", "MINOR"] },
+          "description": { "type": "string" },
+          "recommendation": { "type": "string" },
+          "parent_tag": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

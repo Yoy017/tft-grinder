@@ -1,0 +1,54 @@
+{
+  "name": "TFT War Room (Python + React + FFmpeg)",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    }
+  },
+  "runArgs": [
+    "--add-host=host.docker.internal:host-gateway",
+    "--security-opt",
+    "label=disable"
+  ],
+  "forwardPorts": [
+    5173,
+    8000
+  ],
+  "portsAttributes": {
+    "5173": {
+      "label": "TFT War Room UI (React)",
+      "onAutoForward": "openBrowser"
+    },
+    "8000": {
+      "label": "TFT War Room API (FastAPI)",
+      "onAutoForward": "silent"
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "dbaeumer.vscode-eslint",
+        "bradlc.vscode-tailwindcss",
+        "esbenp.prettier-vscode"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/backend/.venv/bin/python",
+        "editor.formatOnSave": true,
+        "tailwindCSS.experimental.classRegex": [
+          ["clsx\\(([^)]*)\\)", "(?:'|\"|`)([^']*)(?:'|\"|`)"]
+        ]
+      }
+    }
+  },
+  "remoteUser": "vscode"
+}

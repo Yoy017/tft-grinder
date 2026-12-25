@@ -1,0 +1,34 @@
+[project]
+name = "tft-war-room-backend"
+version = "0.1.0"
+description = "Hybrid local + AI Diamond-to-Challenger TFT Game Review backend"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.32.0,<1.0.0",
+    "pydantic>=2.9.0,<3.0.0",
+    "python-multipart>=0.0.12,<1.0.0",
+    "httpx>=0.27.0,<1.0.0",
+    "Pillow>=10.4.0,<12.0.0",
+    "numpy>=1.26.0,<3.0.0",
+    "opencv-python-headless>=4.10.0,<5.0.0",
+    "pytesseract>=0.3.13,<1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0,<9.0.0",
+    "ruff>=0.7.0,<1.0.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
